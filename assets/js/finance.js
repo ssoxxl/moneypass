@@ -18,15 +18,21 @@
     const [,rate,deduction] = brackets.find(([limit]) => n <= limit);
     return Math.max(0, n * rate - deduction);
   }
-  function unemployment({dailyAverage, ordinaryDaily = 0, hours, period, older}) {
+  // 이직일 당시 시간급 최저임금 (고용보험법 제45조제4항). 2027: 고용노동부 고시 제2026-60호
+  const MIN_WAGE = {2026: 10320, 2027: 10700};
+  // 기초일액 상한 113,500원 × 60% (고용보험법 시행령 제68조제1항)
+  const UNEMPLOYMENT_CAP = 68100;
+  function unemployment({dailyAverage, ordinaryDaily = 0, hours, period, older, year = 2026}) {
     const avg = number(dailyAverage, '1일 평균임금', 0.01);
     const ordinary = number(ordinaryDaily, '1일 통상임금');
     const h = integer(hours, '1일 소정근로시간', 1, 8);
     const index = integer(period, '가입기간 구간', 1, 5) - 1;
-    const floor = 10320 * .8 * h;
-    const daily = Math.floor(Math.min(68100, Math.max(floor, Math.max(avg, ordinary) * .6)));
+    const y = integer(year, '이직 연도', 2026, 2027);
+    const floor = MIN_WAGE[y] * .8 * h;
+    // 상한은 60% 산정액에만 걸고, 그 값이 최저구직급여일액보다 낮으면 최저구직급여일액을 준다 (고용보험법 제46조제2항)
+    const daily = Math.floor(Math.max(floor, Math.min(UNEMPLOYMENT_CAP, Math.max(avg, ordinary) * .6)));
     const days = (older ? [120,180,210,240,270] : [120,150,180,210,240])[index];
-    return {daily, days, total: daily * days, per28: daily * 28, floor};
+    return {daily, days, total: daily * days, per28: daily * 28, floor, year: y};
   }
   function freelancer({income, expenseRate, people, otherDeduction = 0, credit = 70000}) {
     const gross = number(income, '연간 사업수입');

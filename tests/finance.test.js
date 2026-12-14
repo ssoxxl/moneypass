@@ -20,6 +20,19 @@ test('2026 unemployment floor, ceiling, ordinary wage and every duration',()=>{
     assert.equal(F.unemployment({...params,period:i,older:true}).days,[120,180,210,240,270][i-1]);
   }
 });
+test('2027 unemployment floor uses 10,700 won and is paid even above the 68,100 cap',()=>{
+  const params={dailyAverage:100000,hours:8,period:1,older:false,year:2027};
+  assert.equal(F.unemployment(params).floor,68480);
+  assert.equal(F.unemployment(params).daily,68480);
+  assert.equal(F.unemployment({...params,dailyAverage:200000}).daily,68480);
+  assert.equal(F.unemployment({...params,dailyAverage:1000,hours:4}).daily,34240);
+  assert.equal(F.unemployment({...params,dailyAverage:1000,hours:1}).daily,8560);
+  assert.equal(F.unemployment({...params,dailyAverage:200000,hours:7}).daily,68100);
+  assert.equal(F.unemployment({...params,dailyAverage:90000,hours:7}).daily,59920);
+  assert.equal(F.unemployment({...params,dailyAverage:100000}).total,68480*120);
+  assert.equal(F.unemployment({dailyAverage:100000,hours:8,period:1,older:false}).daily,66048);
+  assert.throws(()=>F.unemployment({...params,year:2028}));
+});
 test('freelancer: zero income, zero expense rate, refund, additional payment and high income',()=>{
   assert.equal(F.freelancer({income:0,expenseRate:0,people:1}).balance,0);
   const refund=F.freelancer({income:10000000,expenseRate:.8,people:1});

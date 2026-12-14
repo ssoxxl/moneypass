@@ -45,10 +45,12 @@ const server=http.createServer((req,res)=>{
         await page.locator(`[data-tab="${key}"]`).click();
         assert.equal(await page.locator('.calc-panel:visible').count(),1);
         if(key==='health')await page.locator('#hi-ceiling').fill('1500000');
+        if(key==='unemployment')await page.locator('#ue-year').selectOption('2026');
         const form=page.locator(`form[data-calculator="${key}"]`);await form.locator('button[type="submit"]').click();
         assert.ok(await form.locator('.calc-result').isVisible(),key+' result');assert.ok(!await form.locator('.form-error').isVisible(),key+' error');
         const resultText=await form.locator('.calc-result').innerText();
         if(key==='unemployment')assert.ok(resultText.includes('66,048'));
+        if(key==='unemployment'){await page.locator('#ue-year').selectOption('2027');await form.locator('button[type=submit]').click();assert.ok((await form.locator('.calc-result').innerText()).includes('68,480'));await page.locator('#ue-year').selectOption('2026');}
         if(key==='freelancer')assert.ok(resultText.includes('374,000'));
         if(key==='youth'){assert.ok(resultText.includes('48,783,750'));assert.equal(await page.locator('#yl-months').getAttribute('readonly'),'');}
         if(key==='yearend')assert.ok(resultText.includes('세액한도 적용 전 최대 절세효과'));
