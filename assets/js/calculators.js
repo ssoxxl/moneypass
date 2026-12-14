@@ -14,8 +14,8 @@
   }
   const actions = {
     unemployment(form) {
-      const r=F.unemployment({dailyAverage:value('ue-average'),ordinaryDaily:value('ue-ordinary'),hours:value('ue-hours'),period:value('ue-period'),older:value('ue-age')==='over50'});
-      render(form,'수급자격이 인정될 때의 예상 총 구직급여',won(r.total),[['하루 지급액',won(r.daily)],['받을 수 있는 일수',r.days+' 일'],['28일 기준으로 계산하면',won(r.per28)],['입력한 근로시간의 하루 최소액',won(r.floor)]],'수급자격이 인정되고 해당 기간 동안 실업인정을 받는 경우예요. 실제 입금액은 회차별 인정일수에 따라 달라져요.');
+      const r=F.unemployment({dailyAverage:value('ue-average'),ordinaryDaily:value('ue-ordinary'),hours:value('ue-hours'),period:value('ue-period'),older:value('ue-age')==='over50',year:value('ue-year')});
+      render(form,'수급자격이 인정될 때의 예상 총 구직급여',won(r.total),[['하루 지급액',won(r.daily)],['받을 수 있는 일수',r.days+' 일'],['28일 기준으로 계산하면',won(r.per28)],['입력한 근로시간의 하루 최소액',won(r.floor)],['하한액 기준 이직연도',r.year+'년']],'수급자격이 인정되고 해당 기간 동안 실업인정을 받는 경우예요. 실제 입금액은 회차별 인정일수에 따라 달라져요.');
     },
     freelancer(form) {
       const r=F.freelancer({income:value('fl-income'),expenseRate:Number(value('fl-rate'))/100,people:value('fl-family'),otherDeduction:value('fl-deduction'),credit:value('fl-credit')});
@@ -56,6 +56,9 @@
     form.addEventListener('input',resetResults);
     form.addEventListener('change',resetResults);
   });
+  const ueYear=document.getElementById('ue-year');
+  // 2027-01-01 00:00 KST부터는 2027년 이직을 기본으로 고른다
+  if (ueYear && Date.now() >= Date.UTC(2026,11,31,15)) ueYear.value='2027';
   const panels=[...document.querySelectorAll('.calc-panel')], tabs=[...document.querySelectorAll('[data-tab]')];
   function activate(key,update=false) {
     if (key === 'youthleap') key='youth';
